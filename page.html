@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>__BOT__</title><style>
+:root{color-scheme:dark;--line:#ffffff24;--glass:#ffffff0b;--muted:#9a9ab5;--cyan:#4df0ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font-family:system-ui,sans-serif;color:#fff;margin:0;min-height:100vh;padding:16px 14px 110px;background:radial-gradient(circle at 0 0,#3b1a66 0,transparent 55%),radial-gradient(circle at 100% 36%,#0b4b63 0,transparent 45%),#090b18;background-color:#090b18}
+main{max-width:600px;margin:0 auto}
+input,button,select,textarea{font:inherit;color:#fff;background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:11px}
+button{cursor:pointer;font-weight:600}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:23px;font-weight:800;word-break:break-word;background:linear-gradient(90deg,#4df0ff,#c56cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sub{color:var(--muted);font-size:14px;margin-top:4px}
+#pill{white-space:nowrap;border:1px solid #ff5c7c;color:#ff5c7c;border-radius:30px;padding:8px 16px;font-size:14px}
+#pill.on{border-color:#2fffa0;color:#2fffa0}
+.ctl{display:flex;gap:12px;margin-bottom:14px}
+.ctl button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border:0;border-radius:18px}
+#play{background:linear-gradient(120deg,#1cc4ff,#6a55ff)}.restart{background:linear-gradient(120deg,#ffb21e,#ff6a3d)}.stop{background:linear-gradient(120deg,#ff3d74,#b3124c)}
+.console{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--glass)}
+pre{margin:0;height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-all;padding:16px;font:13px/1.6 ui-monospace,monospace}
+#cmd{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-family:monospace}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.gauge,.card,.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px}
+.gauge{text-align:center}.gauge i{display:grid;place-items:center;width:76px;height:76px;margin:4px auto 10px;border-radius:50%;font-style:normal}
+.gauge i b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#12142a;font-size:15px}
+.gauge strong{display:block}.gauge small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{color:var(--muted);font-size:14px}.card b{display:block;margin-top:4px;color:#fff;font-size:18px;word-break:break-word}
+.wide,.red{display:block;width:100%;height:42px;padding:0;border-radius:30px;font-size:15px}
+.wide{border:0;background:#1a1413;color:#fa4244;margin-bottom:10px}.red{flex:1;border:0;background:#fa4244}
+#files div{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0;word-break:break-all}
+#files input{width:20px;height:20px;margin:0;accent-color:#fa4244}#files span{flex:1}#files button{border:0;background:none;padding:0 6px}
+textarea{width:100%;height:46vh;font-family:monospace}
+.box{margin-top:14px}.box input{display:block;width:100%;margin:4px 0 12px}
+h2{font-size:18px;margin:20px 0 0}
+footer{text-align:center;color:#6b6b80;font-size:13px;margin:22px 0 0}
+nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:600px;margin:0 auto;display:flex;background:#151733f2;border:1px solid #3a3c6a;border-radius:30px;padding:8px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#8a8ab0;font-size:12px;font-weight:500;padding:6px 0}
+nav button.on{color:var(--cyan)}
+#menu button,#list button{display:flex;gap:14px;align-items:center;width:100%;margin-bottom:10px;padding:16px;text-align:left}
+#sheet{position:fixed;left:14px;right:14px;bottom:96px;z-index:3;background:#1b1d3a;border:1px solid var(--line);border-radius:18px;padding:10px}#sheet button{width:100%;margin:3px 0}
+#bar{position:fixed;left:14px;right:14px;bottom:96px;display:flex;gap:10px}#bar button{flex:1;background:#fa4244;border:0}
+#login{max-width:420px;margin:0 auto;padding:16vh 14px 0;text-align:center}
+#login label{display:block;text-align:left;color:#777;font-size:14px;margin:22px 0}
+#login input{display:block;width:100%;margin-top:6px;background:#fff;color:#000;border:3px solid #ccd3da;border-radius:6px;font-size:18px}
+#login button{width:100%;background:#3b82f6;border:0;border-radius:40px;padding:17px}
+#login a{display:block;color:#777;text-decoration:none;margin-top:24px;font-size:14px}
+#spin,#upl{position:fixed;left:50%;z-index:5}#spin{top:30%;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:5px solid #333;border-top-color:#fff;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}#upl{top:10px;width:62px;height:62px;margin-left:-31px;border-radius:50%;display:grid;place-items:center;font-size:13px}#upl b{position:absolute;inset:6px;border-radius:50%;background:#000;display:grid;place-items:center}
+</style></head><body>
+<div id=spin hidden></div><div id=upl hidden><b></b></div>
+<div id=login><h1>__BOT__</h1><h2>Login to Continue</h2><label>USERNAME<input id=u autocapitalize=none autocomplete=username></label><label>PASSWORD<input id=p type=password autocomplete=current-password onkeydown="if(event.key=='Enter')login()"></label><button onclick=login()>Login</button><a href="https://t.me/Xmdfarabiahmed02" target=_blank rel=noopener>FORGOT PASSWORD?</a><footer>FĀRABÎ Panel © 2026</footer></div>
+<main id=app hidden>
+<header><div><h1>__BOT__</h1><div id=sub></div></div><div id=pill>● Offline</div></header>
+<section id=Console><div class=ctl><button id=play onclick=run()></button><button class=restart onclick=restart()></button><button class=stop onclick="act('/stop')"></button></div>
+<div class=console><pre id=log></pre><input id=cmd placeholder="» Type a command..." onkeydown="if(event.key=='Enter')send()"></div>
+<div class=gauges id=gauges></div><div class=grid id=stats></div></section>
+<section id=Files hidden><button class=wide onclick=mk()>Create Directory</button>
+<div class=ctl><button class=red onclick="$('up').click()">Upload</button><button class=red onclick=newFile()>New File</button></div><input type=file id=up multiple hidden onchange=upload()>
+<p><input type=checkbox onchange=selAll(this.checked) id=all> <span id=path></span></p><div id=files></div>
+<div id=bar hidden><button onclick="move([...sel])">Move</button><button onclick="del([...sel])">Delete</button></div></section>
+<section id=Edit hidden><p id=fn></p><textarea id=ed spellcheck=false></textarea><div class=ctl><button class=red onclick=saveF()>Save</button><button class=red onclick="go('Files')">Back</button></div></section>
+<section id=Startup hidden><p>Runtime</p><select id=ver onchange=setVer()><option value=24>Node.js 24<option value=23>Node.js 23<option value=22>Node.js 22<option value=20>Node.js 20<option value=py>Python 3</select><p>Main file</p><input id=main placeholder="index.js"></section>
+<section id=Account hidden><div class=grid id=acc></div><h2>Update Password</h2><div class=box>Current password<input id=old type=password>New password<input id=new1 type=password>Confirm new password<input id=new2 type=password><button class=red onclick=setPass()>Update Password</button></div></section>
+<section id=menu hidden></section>
+<section id=list hidden></section>
+<section id=Backups hidden><button class=wide onclick="busy(act('/backup'))">Create Backup</button><div id=backups></div></section>
+<section id=Network hidden><div class=grid id=net></div></section>
+<section id=Settings hidden><div class=grid id=debug></div><div class=box><b>Reinstall Server</b><p>Package মুছে আবার install হবে, আপনার ফাইল থাকবে।</p><button class=red onclick="if(confirm('Reinstall?'))busy(act('/reinstall'))">Reinstall Server</button></div></section>
+<section id=Activity hidden><pre id=acts></pre></section>
+<div id=sheet hidden></div>
+<footer>FĀRABÎ Panel © 2026</footer>
+<nav id=nav></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);const sel=new Set();let last='',cwd='',all=[],current='',servers=[];
+const I={Console:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',Files:'M3 6h6l2 3h10v11H3z',Startup:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4',Account:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',More:'M4 6h16M4 12h16M4 18h16',Play:'M7 4l13 8-13 8z',Restart:'M20 12a8 8 0 11-3-6M17 2v5h-5',Stop:'M6 6h12v12H6z',Backups:'M12 3v12M7 10l5 5 5-5M4 21h16',Network:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',Settings:'M4 7h16M4 17h16M9 4v6M15 14v6',Activity:'M3 12h4l3-8 4 16 3-8h4',Developer:'M8 7l-5 5 5 5M16 7l5 5-5 5',Logout:'M10 4H4v16h6M9 12h12M17 8l4 4-4 4',Servers:'M4 4h16v6H4zM4 14h16v6H4z'};
+const icon=n=>'<svg viewBox="0 0 24 24"><path d="'+I[n]+'"/></svg>';
+$('play').innerHTML=icon('Play')+'Start';document.querySelector('.restart').innerHTML=icon('Restart')+'Restart';document.querySelector('.stop').innerHTML=icon('Stop')+'Stop';
+function button(parent,name,label,fn){const b=document.createElement('button');b.dataset.n=name;b.innerHTML=icon(name)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
+for(const n of ['Console','Files','Startup','Account','More'])button($('nav'),n,n,()=>go(n==='More'?'menu':n));
+button($('menu'),'Servers','My Servers',()=>go('list'));
+for(const n of ['Backups','Network','Settings','Activity'])button($('menu'),n,n,()=>go(n));
+button($('menu'),'Developer','Developer',()=>location.href='https://t.me/Xmdfarabiahmed02');
+button($('menu'),'Logout','Logout',()=>post('/logout').then(()=>location.reload()));
+function go(n){for(const x of document.querySelectorAll('section'))x.hidden=x.id!==n;$('sheet').hidden=true;
+const tab=['Console','Files','Startup','Account'].includes(n)?n:n==='Edit'?'Files':'More';for(const b of $('nav').children)b.className=b.dataset.n===tab?'on':''}
+go('Console');
+async function api(p,opt={}){const r=await fetch(p,{...opt,headers:{'x-panel':'1','x-server':current}});const t=await r.text();if(!r.ok){alert(t);throw new Error(t)}return t}
+const e=encodeURIComponent;
+const post=(p,d)=>api(p,{method:'POST',body:JSON.stringify(d||{})});
+async function act(p,d){await post(p,d);await show()}
+let linked=location.pathname.slice(1);if(linked){current=linked;$('u').value=linked}
+async function login(){const u=$('u').value.trim().toLowerCase();await post('/login',{u,p:$('p').value});linked=u;current='';history.replaceState(null,'','/'+e(u));show()}
+async function setPass(){if($('new1').value!==$('new2').value)return alert('দুটো password মিলছে না');await post('/password',{old:$('old').value,pw:$('new1').value});for(const i of ['old','new1','new2'])$(i).value='';alert('Password changed')}
+async function busy(p){$('spin').hidden=false;try{return await p}finally{$('spin').hidden=true}}
+function cards(id,list){$(id).replaceChildren(...list.map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');d.className='card';d.textContent=k;b.textContent=v;d.append(b);return d}))}
+// console colours: the program's own ANSI colours first, keywords for plain text
+const ANSI={30:'#8a8a9a',31:'#ff6b6b',32:'#7ee787',33:'#ffd75e',34:'#6cb6ff',35:'#d2a8ff',36:'#56d4dd',37:'#fff',90:'#8a8a9a',91:'#ff8585',92:'#2fffa0',93:'#ffe27a',94:'#8cc8ff',95:'#e2c0ff',96:'#8ae9ef',97:'#fff'};
+const WORDS=/(https?:\/\/\S+)|(✔|✓|\bRunning\b|\bsuccess(?:fully)?\b|\bInstalled\b|\bconnected\b)|(\b[Ee]rr(?:or|!)?(?![a-z])|\bERR!?|\bfailed\b)|(\bwarn(?:ing)?\b|\bWARN\b)|(\bnotice\b)|(^\$)|(\[\d\d:\d\d:\d\d\])/gm;
+const WCOL=['#56d4dd','#2fffa0','#ff6b6b','#ffd75e','#56d4dd','#c56cff','#d8d8ee'];
+function paintLog(el,text){const out=document.createDocumentFragment();let color='';
+const add=(t,c)=>{if(!t)return;if(!c)return out.append(t);const s=document.createElement('span');s.style.color=c;s.textContent=t;out.append(s)};
+const parts=text.split(/(\x1b\[[0-9;?]*[A-Za-z])/);
+for(let i=0;i<parts.length;i++){const t=parts[i];
+if(i%2){if(t.endsWith('m'))for(const n of t.slice(2,-1).split(';')){if(n===''||n==='0'||n==='39')color='';else if(ANSI[n])color=ANSI[n]}continue}
+if(color){add(t,color);continue}let at=0;
+for(const m of t.matchAll(WORDS)){add(t.slice(at,m.index));add(m[0],WCOL[m.slice(1).findIndex(Boolean)]);at=m.index+m[0].length}add(t.slice(at))}
+el.replaceChildren(out)}
+function gauges(list){$('gauges').replaceChildren(...list.map(([name,p,note,c])=>{const d=document.createElement('div');d.className='gauge';d.innerHTML='<i><b></b></i><strong></strong><small></small>';const v=Math.min(100,Math.round(p));
+d.firstChild.style.background='conic-gradient('+c+' '+v+'%,#ffffff14 0)';d.querySelector('b').textContent=v+'%';d.querySelector('strong').textContent=name;d.querySelector('small').textContent=note;return d}))}
+const size=n=>{const u=['KiB','MiB','GiB','TiB'];let i=0;n/=1024;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(2)+' '+u[i]};
+let seenLog=null;
+async function show(){const s=await (await fetch('/state',{headers:{'x-server':current}})).json();
+if(!s){$('app').hidden=true;$('login').hidden=false;return}
+if(linked&&!s.servers.some(x=>x.name===linked)){$('app').hidden=true;$('login').hidden=false;return}
+if(current&&current!==s.name){last='';cwd='';sel.clear()}current=s.name;
+$('login').hidden=true;$('app').hidden=false;
+const run=s.node==='py'?'Python 3':'Node.js '+s.node;
+$('sub').textContent=s.name+' · '+run;$('pill').textContent=s.running?'● Online':'● Offline';$('pill').className=s.running?'on':'';
+$('acts').textContent=s.activity.join('\n')||'No activity yet';
+const k2=JSON.stringify(s.servers);if(k2!==servers){servers=k2;$('list').replaceChildren();for(const x of s.servers)button($('list'),'Servers',x.title,()=>pick(x.name))}
+$('backups').replaceChildren(...s.files.filter(f=>/^backup-.*\.tar\.gz$/.test(f.p)).map(f=>{const b=document.createElement('button');b.className='wide';b.textContent='⬇ '+f.p;b.onclick=()=>download(f.p);return b}));
+const l=$('log');if(s.log!==seenLog){const end=l.scrollHeight-l.scrollTop-l.clientHeight<40;paintLog(l,s.log.replace(/^\n+/,''));seenLog=s.log;if(end)l.scrollTop=l.scrollHeight}
+gauges([['CPU',s.cpu,'of 100%','#4df0ff'],['RAM',s.mem/s.ram*100,s.mem+' MB','#c56cff'],['Disk',s.used/(s.gb*1024)*100,s.used+' MB','#2fffa0']]);
+const u=s.up;cards('stats',[['Uptime',s.running?Math.floor(u/3600)+'h '+Math.floor(u/60)%60+'m '+u%60+'s':'Offline'],['Server Network In / Out',size(s.netIn)+' / '+size(s.netOut)]]);
+cards('acc',[['Username',s.name],['Valid till',s.till],['Storage',s.gb+' GB'],['Runtime',run]]);
+cards('net',[['Address',location.hostname],['Panel Link',location.origin+'/'+s.name]]);
+cards('debug',[['Node','Node-1'],['Server ID',s.id]]);
+if(document.activeElement!==$('ver'))$('ver').value=s.node;
+const k=JSON.stringify(s.files);if(k===last)return;last=k;all=s.files;draw()}
+async function pick(name){if(name!==current){current=name;last='';cwd='';sel.clear();all=[];seenLog=null;$('log').textContent='';$('main').value=''}await busy(show());go('Console')}
+const join=n=>cwd?cwd+'/'+n:n;
+function draw(){for(const p of sel)if(!all.some(f=>f.p===p))sel.delete(p);
+$('path').textContent='/ home / '+(cwd?cwd.split('/').join(' / ')+' /':'');
+const list=all.filter(f=>f.p.slice(0,Math.max(0,f.p.lastIndexOf('/')))===cwd).sort((a,b)=>b.d-a.d||a.p.localeCompare(b.p));
+const rows=list.map(f=>{const d=document.createElement('div'),c=document.createElement('input'),a=document.createElement('span'),m=document.createElement('button');
+c.type='checkbox';c.value=f.p;c.checked=sel.has(f.p);c.onchange=()=>{c.checked?sel.add(f.p):sel.delete(f.p);$('bar').hidden=!sel.size};
+a.textContent=(f.d?'📁 ':'📄 ')+f.p.split('/').pop();a.onclick=()=>f.d?open_(f.p):openF(f.p);
+m.textContent='•••';m.onclick=()=>sheet(f);d.append(c,a,m);return d});
+if(cwd){const d=document.createElement('div');d.textContent='📁 ..';d.onclick=()=>open_(cwd.split('/').slice(0,-1).join('/'));rows.unshift(d)}
+$('files').replaceChildren(...rows);$('bar').hidden=!sel.size}
+function open_(p){cwd=p;sel.clear();$('all').checked=false;draw()}
+function sheet(f){const items=[['✎ Rename',()=>rename(f.p)],['✥ Move',()=>move([f.p])],['🔑 Permissions',()=>perm(f.p)],['⧉ Duplicate',()=>busy(act('/copy?f='+e(f.p)))]];
+if(/\.(zip|tar\.gz)$/i.test(f.p))items.push(['🗃 Unarchive',()=>busy(act('/unzip?f='+e(f.p)))]);
+if(!f.d)items.push(['⬇ Download',()=>download(f.p)]);items.push(['🗑 Delete',()=>del([f.p])],['Cancel',()=>{}]);
+$('sheet').replaceChildren(...items.map(([t,fn])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('sheet').hidden=true;fn()};return b}));$('sheet').hidden=false}
+function download(p){location.href='/file?dl=1&s='+e(current)+'&f='+e(p)}
+async function perm(p){const m=prompt('Permissions (যেমন 644 বা 755)','644');if(m)await act('/chmod',{f:p,m})}
+async function send(){await post('/input',{t:$('cmd').value});$('cmd').value='';show()}
+async function restart(){await post('/stop');await run()}
+function selAll(on){for(const c of $('files').querySelectorAll('input')){c.checked=on;c.onchange()}}
+async function move(list){const to=prompt('Move to folder (. = main folder)','.');if(to!==null){await act('/move',{list,to});sel.clear();draw()}}
+async function del(list){if(confirm('Delete '+list.length+' item(s)?')){await act('/delete',{list});sel.clear();draw()}}
+async function rename(p){const n=prompt('New name',p.split('/').pop());if(n)await act('/rename',{from:p,name:n})}
+async function mk(){const n=prompt('Folder name');if(n)await act('/mkdir?f='+e(join(n)))}
+async function openF(p){$('ed').value=await api('/file?f='+e(p));$('fn').textContent=p;go('Edit')}
+function newFile(){const n=prompt('File name');if(!n)return;if(all.some(f=>f.p===join(n)))return alert('Already exists');$('fn').textContent=join(n);$('ed').value='';go('Edit')}
+async function saveF(){await api('/file?f='+e($('fn').textContent),{method:'PUT',body:$('ed').value});alert('Saved');show()}
+function ring(n){$('upl').hidden=false;$('upl').style.background='conic-gradient(#fa4244 '+n+'%,#333 0)';$('upl').firstChild.textContent=n+'%'}
+// uploaded .zip and .tar.gz files are unpacked by the server right away
+function put(p,f){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT','/file?unpack=1&f='+e(p));x.setRequestHeader('x-panel','1');x.setRequestHeader('x-server',current);
+x.upload.onprogress=v=>v.lengthComputable&&ring(Math.floor(v.loaded/v.total*100));
+x.onload=()=>x.status<300?ok():no(x.responseText);x.onerror=()=>no('Upload failed');x.send(f)})}
+async function upload(){try{for(const f of $('up').files){ring(0);await put(join(f.name),f)}}catch(m){alert(m)}
+$('upl').hidden=true;$('up').value='';show()}
+async function run(){await act('/run?f='+e($('main').value))}
+async function setVer(){await act('/version',{v:$('ver').value})}
+setInterval(()=>{if(!$('app').hidden)show()},3000);busy(show());
+</script></body></html>

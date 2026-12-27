@@ -15,10 +15,10 @@ const OWNER_LINK = 'https://t.me/Xmdfarabiahmed02';
 const PANEL_URL = process.env.PANEL_URL || '';
 const PORT = Number(process.env.PANEL_PORT || 3000);
 const DATA = process.env.DATA_DIR || '/root/panel-data';
-const MAX_USERS = 8, MAX_RUNNING = 5, RAM_PER_GB = Number(process.env.RAM_PER_GB || 1024), MAX_UPLOAD = 20 * 1024 * 1024;
+const MAX_USERS = Infinity, MAX_RUNNING = Number(process.env.MAX_RUNNING || 20), RAM_PER_GB = Number(process.env.RAM_PER_GB || 1024), MAX_UPLOAD = 20 * 1024 * 1024;
 const PLAN_DAYS = Number(process.env.PLAN_DAYS || 30), PLAN_GB = 2;
 const VERSIONS = ['24', '23', '22', '20'];
-const MAX_PANELS = 2; // panels per Telegram user
+const MAX_PANELS = Infinity; // no limit: every panel is paid for with points
 const CHANNELS = ['@farabipanelhost', '@farabi_xmd_zone', '@farabi_pair_group', '@farabibugbot']; // users must join all
 const CHANNEL = CHANNELS[0], CHANNEL_LINK = 'https://t.me/farabipanelhost'; // new panels are announced here
 // size in GB -> price in points
@@ -75,7 +75,7 @@ function prepareHome(name) {
 }
 
 // ---------- everything touching user files runs AS that user ----------
-const userEnv = (name) => ({ PATH: '/usr/local/bin:/usr/bin:/bin', HOME: home(name), NODE_OPTIONS: `--max-old-space-size=${Math.floor(ramOf(name) * 0.75)}` });
+const userEnv = (name) => ({ PATH: '/usr/local/bin:/usr/bin:/bin', HOME: home(name), FORCE_COLOR: '1', npm_config_color: 'always', NODE_OPTIONS: `--max-old-space-size=${Math.floor(ramOf(name) * 0.75)}` });
 function asUser(name, cmd, args, input) {
   return new Promise((resolve, reject) => {
     const { uid } = users[name];
@@ -206,133 +206,22 @@ const sessions = new Map(); // sid -> login name
 const loginName = (name) => users[name]?.login || name;
 const group = (login) => Object.keys(users).filter((n) => loginName(n) === login && users[n].tg === users[login]?.tg);
 const fails = new Map();
-const PAGE = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
-<title>亗𝐅𝐀𝐑𝐀𝐁𝐈〆𝐏𝐀𝐍𝐄𝐋 ⏳☠️</title><style>
-:root{color-scheme:dark;--r:#fa4244;--c:#151110}*{box-sizing:border-box}[hidden]{display:none!important}
-body{font-family:Kalam,system-ui,sans-serif;font-style:italic;background:#000;color:#fff;margin:0;padding:12px 12px 100px}
-input,button,select,textarea{font:inherit;color:#fff;background:var(--c);border:1px solid #3a2424;border-radius:14px;padding:11px;margin:3px 0}
-button{color:var(--r);font-weight:600}textarea{width:100%;height:50vh;font-family:monospace}
-.ctl{display:flex;gap:12px;margin-bottom:12px}.ctl button{flex:1;height:58px;border:0;border-radius:30px;font-size:24px;color:#fff}
-pre{background:var(--c);margin:0;height:52vh;overflow:auto;white-space:pre-wrap;word-break:break-all;padding:8px;font-size:13px;border-radius:14px 14px 0 0}
-#cmd{width:100%;margin:0 0 12px;border-radius:0 0 14px 14px;font-family:monospace}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--c);border-radius:14px;padding:14px;color:#aaa;font-size:14px}.card b{display:block;color:#fff;font-size:21px;word-break:break-all}
-#files div{display:flex;gap:12px;background:var(--c);border-radius:12px;padding:13px;margin:6px 0;word-break:break-all}#files input{width:20px;height:20px;margin:0;accent-color:var(--r)}
-#menu{position:fixed;top:0;bottom:0;left:0;width:72%;max-width:300px;background:#000;border-right:1px solid #3a2424;overflow:auto;padding:12px;z-index:2}
-#menu button{display:block;width:100%;text-align:left;padding:18px;margin:0 0 9px;border:0}#menu button.on{background:var(--r);color:#fff}
-#menu button{display:flex;gap:16px;align-items:center;background:var(--c);font-style:italic}#menu button.on{background:var(--r)}#menu hr{border:0;border-top:1px solid #3a2424;margin:12px 0}
-svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}nav button{display:grid;place-items:center;border:0}
-.box{background:var(--c);border-radius:14px;padding:16px;margin-bottom:14px}.box input{display:block;width:100%;background:#241d1c;border:0}.box b{color:var(--r)}.box button{background:var(--r);color:#fff;border:0;border-radius:30px;padding:12px 22px}
-nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:36px}nav button{width:66px;height:58px;border-radius:30px;font-size:22px}
-.wide{width:100%;border:0;border-radius:30px;padding:17px;margin:0 0 10px}.red{background:var(--r);color:#fff;flex:1;border:0;border-radius:30px;padding:17px}
-h2{margin:0 0 12px;font-weight:900;color:#fff}#files div{align-items:center;color:#ffd9d9}#files span{flex:1}#files button{margin:0;padding:0 8px;border:0;background:none}
-#sheet{position:fixed;left:12px;right:12px;bottom:90px;z-index:3;background:#241a19;border-radius:18px;padding:12px}#sheet button,#bar button{width:100%}
-#bar{position:fixed;left:12px;right:12px;bottom:84px;display:flex;gap:10px}#bar button{background:var(--r);color:#fff}
-#login{max-width:420px;margin:0 auto;padding:18vh 20px 0;text-align:center}#login h1{font-size:30px;margin:0 0 36px}
-#login label{display:block;text-align:left;color:#777;font-size:14px;margin-bottom:22px}#login input{display:block;width:100%;background:#fff;color:#000;border:3px solid #ccd3da;border-radius:6px;margin-top:6px;font-size:18px}
-#login button{width:100%;background:#3b82f6;color:#fff;border:0;border-radius:40px;padding:19px}#login a,#login footer{display:block;color:#777;text-decoration:none;margin-top:26px;font-size:14px}
-#spin,#upl{position:fixed;left:50%;z-index:5}#spin{top:30%;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:5px solid #333;border-top-color:#fff;animation:s .8s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}#upl{top:10px;width:62px;height:62px;margin-left:-31px;border-radius:50%;display:grid;place-items:center;font-size:13px}
-#upl b{position:absolute;inset:6px;border-radius:50%;background:#000;display:grid;place-items:center}
-#server{display:flex;gap:14px;align-items:center;width:100%;padding:18px;text-align:left;color:#fff;border-left:4px solid #e6b10f}#server small{display:block;color:#999}
-#list{max-width:600px;margin:0 auto}#list .srv{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 10px;padding:18px;text-align:left;color:#a3180f;background:linear-gradient(90deg,#221b0c,#121110 60%);border:0;border-left:5px solid #8a6d0f;border-radius:12px;font-size:18px;word-break:break-all}#list .srv span{background:#1d1a14;border-radius:14px;padding:14px 28px}
-#list footer{text-align:center;color:#667;font-size:13px;margin-top:20px}
-</style>
-<div id=spin hidden></div><div id=upl hidden><b></b></div>
-<div id=login><h1>Login to Continue</h1><label>USERNAME<input id=u autocapitalize=none autocomplete=username></label><label>PASSWORD<input id=p type=password autocomplete=current-password onkeydown="if(event.key=='Enter')login()"></label><button onclick=login()>Login</button><a href="https://t.me/Xmdfarabiahmed02" target=_blank rel=noopener>FORGOT PASSWORD?</a><footer>𓆩֓⤹𝐓ⱶ֟ؖ۬꧊𝛆̽ -𝆭𝐅ᴀʀᴀʙɪ⤸֓&gt;꯭꧕༊</footer></div>
-<div id=list hidden><div id=servers></div><footer>FARABI PANEL</footer><nav><button onclick=showList()><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button onclick="pick(current,'Account')"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></button><button onclick="pick(current,'Terminal',true)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></nav></div>
-<div id=app hidden>
-<h2><span id=title></span> <small id=dot></small></h2><div id=menu hidden></div><div id=sheet hidden></div>
-<section id=Home hidden><button id=server onclick="go('Terminal')"><span>🖥</span><span><b id=sname></b><small id=sinfo></small></span></button></section>
-<section id=Backups hidden><button class=wide onclick="busy(act('/backup'))">Create Backup</button><div id=backups></div></section>
-<section id=Activity hidden><pre id=acts></pre></section>
-<section id=Terminal><div class=ctl><button id=play style="background:#4a1214" onclick=run()>▶</button><button style="background:#e6b10f" onclick=restart()>⟳</button><button style="background:var(--r)" onclick="act('/stop')">■</button></div>
-<pre id=log></pre><input id=cmd placeholder="» Type a command..." onkeydown="if(event.key=='Enter')send()">
-<div class=grid id=stats></div></section>
-<section id=Files hidden><button class=wide onclick=mk()>Create Directory</button>
-<div class=ctl><button class=red onclick="$('up').click()">Upload</button><button class=red onclick=newFile()>New File</button></div><input type=file id=up multiple hidden onchange=upload()>
-<p><input type=checkbox onchange=selAll(this.checked) id=all> <span id=path></span></p><div id=files></div>
-<div id=bar hidden><button onclick="move([...sel])">Move</button><button onclick="del([...sel])">Delete</button></div></section>
-<section id=Edit hidden><p id=fn></p><textarea id=ed spellcheck=false></textarea><div class=ctl><button class=red onclick=saveF()>Save</button><button class=red onclick="go('Files')">Back</button></div></section>
-<section id=Startup hidden><p>Runtime</p><select id=ver onchange=setVer()><option value=24>Node.js 24<option value=23>Node.js 23<option value=22>Node.js 22<option value=20>Node.js 20<option value=py>Python 3</select><p>Main file</p><input id=main placeholder="index.js / main.py"></section>
-<section id=Network hidden><div class=grid id=net></div></section>
-<section id=Settings hidden><h2>Settings</h2><div class=grid id=debug></div><div class=box style="margin-top:14px"><b>Reinstall Server</b><p>Package মুছে আবার install হবে, আপনার ফাইল থাকবে।</p><button onclick="if(confirm('Reinstall?'))busy(act('/reinstall'))">Reinstall Server</button></div></section>
-<section id=Account hidden><div class=grid id=acc></div><h2 style="margin-top:20px">Update Password</h2><div class=box>CURRENT PASSWORD<input id=old type=password>NEW PASSWORD<input id=new1 type=password>CONFIRM NEW PASSWORD<input id=new2 type=password><button onclick=setPass()>Update Password</button></div></section>
-<nav><button onclick="many?showList():go('Home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button onclick="go('Account')"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></button><button onclick="$('menu').hidden=!$('menu').hidden"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></nav></div>
-<script>
-const $=id=>document.getElementById(id);const sel=new Set();let last='',cwd='',all=[],current='',picked=false,many=false;
-async function api(p,opt={}){const r=await fetch(p,{...opt,headers:{'x-panel':'1','x-server':current}});const t=await r.text();if(!r.ok){alert(t);throw new Error(t)}return t}
-const e=encodeURIComponent;
-const post=(p,d)=>api(p,{method:'POST',body:JSON.stringify(d||{})});
-async function act(p,d){await post(p,d);show()}
-let linked=location.pathname.slice(1);if(linked){current=linked;$('u').value=linked}
-async function login(){const u=$('u').value.trim().toLowerCase();await post('/login',{u,p:$('p').value});linked=u;current='';history.replaceState(null,'','/'+encodeURIComponent(u));show()}
-async function setPass(){if($('new1').value!==$('new2').value)return alert('দুটো password মিলছে না');await post('/password',{old:$('old').value,pw:$('new1').value});for(const i of ['old','new1','new2'])$(i).value='';alert('Password changed')}
-async function busy(p){$('spin').hidden=false;try{return await p}finally{$('spin').hidden=true}}
-function go(n){if(!$('app').hidden)busy(show());for(const x of document.querySelectorAll('section'))x.hidden=x.id!==n;$('menu').hidden=true;$('sheet').hidden=true;
-for(const b of $('menu').children)b.className=b.dataset.n===n?'on':''}
-const ICONS={'Home': 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', 'Terminal': 'M4 6l6 6-6 6M12 19h8', 'Files': 'M3 6h6l2 3h10v11H3z', 'Backups': 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 10a2 2 0 100 4 2 2 0 000-4z', 'Network': 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18', 'Startup': 'M4 13l3-9h10l3 9v7H4zM4 13h16', 'Settings': 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3', 'Activity': 'M3 12h4l3-8 4 16 3-8h4', 'Account': 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0', 'Developer': 'M8 7l-5 5 5 5M16 7l5 5-5 5', 'Logout': 'M10 4H4v16h6M9 12h12M17 8l4 4-4 4'};
-for(const n of ['Home', '', 'Terminal', 'Files', 'Backups', 'Network', 'Startup', 'Settings', 'Activity', '', 'Account', 'Developer', 'Logout']){if(!n){$('menu').append(document.createElement('hr'));continue}const b=document.createElement('button');b.dataset.n=n;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICONS[n]+'"/></svg>'+n;b.onclick=()=>n==='Logout'?post('/logout').then(()=>location.reload()):n==='Developer'?location.href='https://t.me/Xmdfarabiahmed02':go(n);$('menu').append(b)}
-go('Home');
-function cards(id,list){$(id).replaceChildren(...list.map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');d.className='card';d.textContent=k;b.textContent=v;d.append(b);return d}))}
-async function show(){const s=await (await fetch('/state',{headers:{'x-server':current}})).json();if(!s)return;
-if(linked&&!s.servers.some(x=>x.name===linked)){$('app').hidden=$('list').hidden=true;$('login').hidden=false;return}
-if(current&&current!==s.name){last='';cwd='';sel.clear()}current=s.name;many=s.servers.length>1;
-$('login').hidden=true;
-if(many&&!picked){drawList(s.servers);return}
-$('list').hidden=true;$('app').hidden=false;$('dot').textContent=s.running?'🟢':'🔴';
-const title=(s.node==='py'?'Python ':'NodeJS ')+s.plan+' · '+s.name;document.title=title;$('title').textContent=$('sname').textContent=title;
-$('sinfo').textContent=(s.running?'Running':'Offline')+' · '+s.used+' MiB';$('acts').textContent=s.activity.join('\\n')||'No activity yet';
-$('backups').replaceChildren(...s.files.filter(f=>/^backup-.*\.tar\.gz$/.test(f.p)).map(f=>{const b=document.createElement('button');b.className='wide';b.textContent='⬇ '+f.p;b.onclick=()=>download(f.p);return b}));
-const u=s.up,l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<40;if(l.textContent!==s.log){l.textContent=s.log;if(end)l.scrollTop=l.scrollHeight}
-const inf=v=>s.gb===30?'∞':v;$('play').style.opacity=s.running?.35:1;
-cards('stats',[['Address',location.host],['Uptime',s.running?Math.floor(u/86400)+'d '+Math.floor(u/3600)%24+'h '+Math.floor(u/60)%60+'m':'Offline'],['CPU Load',s.cpu.toFixed(2)+'% / '+inf('100%')],['Memory',s.mem.toFixed(2)+' MiB / '+inf(s.ram+' MiB')],['Disk',s.used.toFixed(2)+' MiB / '+inf(s.gb+' GiB')],['Network (Inbound)','—'],['Network (Outbound)','—']]);
-cards('net',[['Address',location.hostname],['Port',location.port||(location.protocol==='https:'?'443':'80')],['Panel Link',location.origin+'/'+s.name]]);
-cards('debug',[['Node','Node-1'],['Server ID',s.id]]);
-cards('acc',[['Username',s.name],['Valid till',s.till],['Storage',s.gb+' GB'],['Runtime',s.node==='py'?'Python 3':'Node.js '+s.node]]);
-if(document.activeElement!==$('ver'))$('ver').value=s.node;
-const k=JSON.stringify(s.files);if(k===last)return;last=k;all=s.files;draw()}
-function drawList(list){$('app').hidden=true;$('list').hidden=false;
-$('servers').replaceChildren(...list.map(x=>{const b=document.createElement('button'),i=document.createElement('span'),t=document.createElement('div');b.className='srv';i.textContent='🗄';t.textContent=x.title;b.append(i,t);b.onclick=()=>pick(x.name,'Home');return b}))}
-function showList(){picked=false;busy(show())}
-async function pick(name,page,menu){if(name!==current){current=name;last='';cwd='';sel.clear();all=[];$('log').textContent='';$('main').value=''}picked=true;await busy(show());go(page);if(menu)$('menu').hidden=false}
-const join=n=>cwd?cwd+'/'+n:n;
-function draw(){for(const p of sel)if(!all.some(f=>f.p===p))sel.delete(p);
-$('path').textContent='/ home / '+(cwd?cwd.split('/').join(' / ')+' /':'');
-const list=all.filter(f=>f.p.slice(0,Math.max(0,f.p.lastIndexOf('/')))===cwd).sort((a,b)=>b.d-a.d||a.p.localeCompare(b.p));
-const rows=list.map(f=>{const d=document.createElement('div'),c=document.createElement('input'),a=document.createElement('span'),m=document.createElement('button');
-c.type='checkbox';c.value=f.p;c.checked=sel.has(f.p);c.onchange=()=>{c.checked?sel.add(f.p):sel.delete(f.p);$('bar').hidden=!sel.size};
-a.textContent=(f.d?'📁 ':'📄 ')+f.p.split('/').pop();a.onclick=()=>f.d?open_(f.p):openF(f.p);
-m.textContent='•••';m.onclick=()=>sheet(f);d.append(c,a,m);return d});
-if(cwd){const d=document.createElement('div');d.textContent='📁 ..';d.onclick=()=>open_(cwd.split('/').slice(0,-1).join('/'));rows.unshift(d)}
-$('files').replaceChildren(...rows);$('bar').hidden=!sel.size}
-function open_(p){cwd=p;sel.clear();$('all').checked=false;draw()}
-function sheet(f){const items=[['✎ Rename',()=>rename(f.p)],['✥ Move',()=>move([f.p])],['🔑 Permissions',()=>perm(f.p)],['⧉ Duplicate',()=>busy(act('/copy?f='+e(f.p)))]];
-if(/\\.(zip|tar\\.gz)$/i.test(f.p))items.push(['🗃 Unarchive',()=>busy(act('/unzip?f='+e(f.p)))]);
-if(!f.d)items.push(['⬇ Download',()=>download(f.p)]);items.push(['🗑 Delete',()=>del([f.p])],['Cancel',()=>{}]);
-$('sheet').replaceChildren(...items.map(([t,fn])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('sheet').hidden=true;fn()};return b}));$('sheet').hidden=false}
-function download(p){location.href='/file?dl=1&s='+e(current)+'&f='+e(p)}
-async function perm(p){const m=prompt('Permissions (যেমন 644 বা 755)','644');if(m)await act('/chmod',{f:p,m})}
-async function send(){await post('/input',{t:$('cmd').value});$('cmd').value='';show()}
-async function restart(){await post('/stop');await run()}
-function selAll(on){for(const c of $('files').querySelectorAll('input')){c.checked=on;c.onchange()}}
-async function move(list){const to=prompt('Move to folder (. = main folder)','.');if(to!==null){await act('/move',{list,to});sel.clear();draw()}}
-async function del(list){if(confirm('Delete '+list.length+' item(s)?')){await act('/delete',{list});sel.clear();draw()}}
-async function rename(p){const n=prompt('New name',p.split('/').pop());if(n)await act('/rename',{from:p,name:n})}
-async function mk(){const n=prompt('Folder name');if(n)await act('/mkdir?f='+e(join(n)))}
-async function openF(p){$('ed').value=await api('/file?f='+e(p));$('fn').textContent=p;go('Edit')}
-function newFile(){const n=prompt('File name');if(!n)return;if(all.some(f=>f.p===join(n)))return alert('Already exists');$('fn').textContent=join(n);$('ed').value='';go('Edit')}
-async function saveF(){await api('/file?f='+e($('fn').textContent),{method:'PUT',body:$('ed').value});alert('Saved');show()}
-function ring(n){$('upl').hidden=false;$('upl').style.background='conic-gradient(#fa4244 '+n+'%,#333 0)';$('upl').firstChild.textContent=n+'%'}
-function put(p,f){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT','/file?f='+e(p));x.setRequestHeader('x-panel','1');x.setRequestHeader('x-server',current);
-x.upload.onprogress=v=>v.lengthComputable&&ring(Math.floor(v.loaded/v.total*100));
-x.onload=()=>x.status<300?ok():no(x.responseText);x.onerror=()=>no('Upload failed');x.send(f)})}
-async function upload(){try{for(const f of $('up').files){ring(0);await put(join(f.name),f)}}catch(m){alert(m)}
-$('upl').hidden=true;$('up').value='';show()}
-async function run(){await act('/run?f='+e($('main').value))}
-async function setVer(){await act('/version',{v:$('ver').value})}
-setInterval(()=>{if(!$('app').hidden)show()},3000);busy(show());
-</script>`;
+const PAGE = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
+let brand = 'FARABI Panel'; // replaced by the bot's own name once the bot connects
+const page = () => PAGE.replace(/__BOT__/g, () => brand.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+// traffic of the whole server, shown in the panel
+function network() {
+  let netIn = 0, netOut = 0;
+  try {
+    for (const line of fs.readFileSync('/proc/net/dev', 'utf8').split('\n').slice(2)) {
+      const [dev, rest] = line.split(':');
+      if (!rest || dev.trim() === 'lo') continue;
+      const n = rest.trim().split(/\s+/);
+      netIn += Number(n[0]); netOut += Number(n[8]);
+    }
+  } catch {}
+  return { netIn, netOut };
+}
 
 const acts = {}; // name -> recent actions, in memory
 const body = (req) => new Promise((res, rej) => {
@@ -349,7 +238,7 @@ http.createServer(async (req, res) => {
   };
   try {
     const url = new URL(req.url, 'http://x');
-    if (req.method === 'GET' && (url.pathname === '/' || (/^\/[a-z][a-z0-9]{2,31}$/.test(url.pathname) && !['/state', '/file'].includes(url.pathname)))) return send(200, PAGE, 'text/html; charset=utf-8');
+    if (req.method === 'GET' && (url.pathname === '/' || (/^\/[a-z][a-z0-9]{2,31}$/.test(url.pathname) && !['/state', '/file'].includes(url.pathname)))) return send(200, page(), 'text/html; charset=utf-8');
     if (req.method !== 'GET' && req.headers['x-panel'] !== '1') return send(403, 'no');
     if (url.pathname === '/login' && req.method === 'POST') {
       const { u, p } = JSON.parse(await body(req));
@@ -375,7 +264,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/state') {
       const out = await asUser(name, 'find', ['.', '-mindepth', '1', '(', '(', '-name', 'node_modules', '-o', '-name', '.npm', '-o', '-name', '.venv', ')', '-prune', '-printf', '%y %P\\0', ')', '-o', '-printf', '%y %P\\0']);
       const files = out.toString().split('\0').filter(Boolean).map((x) => ({ d: x[0] === 'd', p: x.slice(2) })).sort((a, b) => a.p.localeCompare(b.p));
-      return send(200, JSON.stringify({ id: numberOf(users[name]), servers: mine.map((n) => ({ name: n, title: `${users[n].type === 'py' ? 'Python' : 'NodeJS'} ${sizeName(gbOf(n))} - ${n}` })), name, plan: sizeName(gbOf(name)), activity: acts[name] || [], running: !!procs[name], up: procs[name] ? Math.floor((Date.now() - procs[name].at) / 1000) : 0, cpu: procs[name]?.cpu || 0, mem: procs[name]?.mem || 0, ram: ramOf(name), log: logs[name] || '', files, node: users[name].type === 'py' ? 'py' : users[name].node, till: day(users[name].exp), used: await usedMB(name), gb: gbOf(name) }), 'application/json');
+      return send(200, JSON.stringify({ ...network(), id: numberOf(users[name]), servers: mine.map((n) => ({ name: n, title: `${users[n].type === 'py' ? 'Python' : 'NodeJS'} ${sizeName(gbOf(n))} - ${n}` })), name, plan: sizeName(gbOf(name)), activity: acts[name] || [], running: !!procs[name], up: procs[name] ? Math.floor((Date.now() - procs[name].at) / 1000) : 0, cpu: procs[name]?.cpu || 0, mem: procs[name]?.mem || 0, ram: ramOf(name), log: logs[name] || '', files, node: users[name].type === 'py' ? 'py' : users[name].node, till: day(users[name].exp), used: await usedMB(name), gb: gbOf(name) }), 'application/json');
     }
     const f = url.searchParams.get('f') || '';
     if (req.method !== 'GET' && !['/input', '/logout'].includes(url.pathname)) acts[name] = [`${new Date().toISOString().slice(0, 19).replace('T', ' ')} ${url.pathname.slice(1)} ${f}`, ...(acts[name] || [])].slice(0, 30);
@@ -462,7 +351,10 @@ http.createServer(async (req, res) => {
         downloadAlert(name, file, req).catch((e) => console.error('download alert:', e.message));
         return send(200, data, 'application/octet-stream', { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(file))}` });
       }
-      if (req.method === 'PUT') { await checkQuota(name); await asUser(name, 'sh', ['-c', 'cat > "$1"', 'sh', file], await body(req)); return send(200, 'ok'); }
+      if (req.method === 'PUT') { await checkQuota(name); await asUser(name, 'sh', ['-c', 'cat > "$1"', 'sh', file], await body(req));
+        if (url.searchParams.has('unpack') && /\.(zip|tar\.gz)$/i.test(file) && !path.basename(file).startsWith('backup-')) await unzip(name, file);
+        return send(200, 'ok');
+      }
     }
     send(404, 'not found');
   } catch (e) { send(400, e.message.slice(0, 500)); }
@@ -541,7 +433,7 @@ async function menu(chat, id, first = '') {
   return ui(chat, '🚀 亗𝐅𝐀𝐑𝐀𝐁𝐈〆𝐏𝐀𝐍𝐄𝐋 ⏳☠️', {
     photo: START_PHOTO,
     text: `Hi ${first} 👋`,
-    table: [['💰 Balance', id === OWNER ? 'Unlimited' : `${points(id)} pts`], ['🖥 Panels', `${panelsOf(id).length} / ${MAX_PANELS}`], ['👑 Plan', id === OWNER ? 'Owner' : tier(id)]],
+    table: [['💰 Balance', id === OWNER ? 'Unlimited' : `${points(id)} pts`], ['🖥 Panels', String(panelsOf(id).length)], ['👑 Plan', id === OWNER ? 'Owner' : tier(id)]],
     after: [`📡 Online · ⚡ ${Date.now() - t}ms`, { type: 'italic', text: 'Pick an option below' }],
     rows: [[{ text: '👨‍💻 Developer', url: OWNER_LINK }],
       [btn('🖥 Create Panel', 'create'), btn('My Panels', 'my')],
@@ -945,7 +837,6 @@ async function myPanel(chat, id) {
   const create = [btn('🖥 Create Panel', 'create')];
   if (!mine.length) return ui(chat, 'My Panels', { text: 'কোনো প্যানেল নেই', rows: [create, back] });
   for (const n of mine) await panelCard(chat, n, true);
-  await ui(chat, `My Panels (${mine.length} / ${MAX_PANELS})`, { fresh: true, rows: [...(mine.length < MAX_PANELS ? [create] : []), back] });
   if (mine.length > 1) await cardMessage(chat, '🔗 Have more than one panel? Combine them so you log in once and see all your servers together.', [[btn('🔗 Combine Panels', 'combine')]], true);
 }
 // "Same login as" line for combined panels
@@ -1326,7 +1217,7 @@ const pages = {
   support,
   history: (chat, id) => ui(chat, 'History', { text: member(id).history.join('\n') || 'কিছু নেই', rows: [back] }),
   more: (chat) => ui(chat, 'More Features', { rows: [[btn('🖥 My Panel', 'my')], back] }),
-  help: (chat) => ui(chat, '╭━━━༺👑༻━━━╮', { text: '亗𝐅𝐀𝐑𝐀𝐁𝐈〆𝐏𝐀𝐍𝐄𝐋⏳\n╰━━━༺💎༻━━━╯\n🚀 𝐂𝐑𝐄𝐀𝐓𝐄 𝐘𝐎𝐔𝐑 𝐏𝐀𝐍𝐄𝐋\n➊ Create Panel → NodeJS → 1GB – Unlimited\n➋ Username & Password দিন।\n➌ Visit Panel থেকে Login করুন।\n⚠️ সর্বোচ্চ ২টি Panel তৈরি করা যাবে।\n╭━━━༺🎁༻━━━╮\n        𝐅𝐑𝐄𝐄 𝐓𝐈𝐌𝐄\n╰━━━༺🎁༻━━━╯\n⏳ Free Trial: ৪ দিন (একবার মাত্র)\n💎 100–3000 PTS = ৩০ দিন\n━━━━━━━━━━━━━━\n👑 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐅𝐀𝐑𝐀𝐁𝐈\n☠️ 𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐏𝐀𝐍𝐄𝐋 𝐒𝐄𝐑𝐕𝐈𝐂𝐄 ⚡', rows: [back] }),
+  help: (chat) => ui(chat, '╭━━━༺👑༻━━━╮', { text: '亗𝐅𝐀𝐑𝐀𝐁𝐈〆𝐏𝐀𝐍𝐄𝐋⏳\n╰━━━༺💎༻━━━╯\n🚀 𝐂𝐑𝐄𝐀𝐓𝐄 𝐘𝐎𝐔𝐑 𝐏𝐀𝐍𝐄𝐋\n➊ Create Panel → NodeJS → 1GB – Unlimited\n➋ Username & Password দিন।\n➌ Visit Panel থেকে Login করুন।\n⚠️ যত ইচ্ছা Panel খোলা যাবে, pts লাগবে।\n╭━━━༺🎁༻━━━╮\n        𝐅𝐑𝐄𝐄 𝐓𝐈𝐌𝐄\n╰━━━༺🎁༻━━━╯\n⏳ Free Trial: ৪ দিন (একবার মাত্র)\n💎 100–3000 PTS = ৩০ দিন\n━━━━━━━━━━━━━━\n👑 𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 𝐅𝐀𝐑𝐀𝐁𝐈\n☠️ 𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐏𝐀𝐍𝐄𝐋 𝐒𝐄𝐑𝐕𝐈𝐂𝐄 ⚡', rows: [back] }),
   invite, my: myPanel, create: chooseType, node: (chat, id) => { kinds[id] = 'node'; return chooseSize(chat, id); }, py: (chat, id) => { kinds[id] = 'py'; return chooseSize(chat, id); }, free: (chat, id) => { delete kinds[id]; return beginCreate(chat, id, 'free'); },
   give: (chat, id) => { if (id !== OWNER) return; steps[id] = { step: 'give' }; return ui(chat, '➕ Give Points', { text: `লিখুন: @username 200\nএকবারে সর্বোচ্চ ${MAX_GIVE} pts`, rows: nav }); },
 };
@@ -1673,7 +1564,11 @@ function remove(name) {
   let offset = 0, menuButtonDone = false;
   for (;;) {
     try {
-      botName ||= (await tg('getMe', {})).result?.username || '';
+      if (!botName) {
+        const me = (await tg('getMe', {})).result;
+        botName = me?.username || '';
+        brand = me?.first_name || brand;
+      }
       if (!menuButtonDone) {
         menuButtonDone = true;
         const url = panelLink();
