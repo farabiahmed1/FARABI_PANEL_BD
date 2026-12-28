@@ -153,7 +153,7 @@ function userStop(name) { stop(name); users[name].off = true; save(); }
 setInterval(() => {
   for (const name of Object.keys(users)) {
     if (running() >= MAX_RUNNING) break;
-    if (procs[name] || users[name].off || !users[name].approved || expired(name) || Date.now() < (wait[name] || 0) || !ready(name)) continue;
+    if (procs[name] || users[name].off || banned(users[name].tg) || !users[name].approved || expired(name) || Date.now() < (wait[name] || 0) || !ready(name)) continue;
     try { launch(name); } catch (e) { wait[name] = Date.now() + 60000; addLog(name, `\n[error] ${e.message}\n`); }
   }
 }, 5000);
@@ -246,7 +246,7 @@ http.createServer(async (req, res) => {
       const f = fails.get(name) || { n: 0, t: 0 };
       if (f.n >= 5 && Date.now() - f.t < 600000) return send(429, '১০ মিনিট পরে চেষ্টা করুন');
       const user = Object.hasOwn(users, name) ? users[name] : null;
-      if (!user?.approved || user.login || group(name).every(expired) || !verify(String(p), user.pass)) {
+      if (!user?.approved || user.login || group(name).every((n) => expired(n) || banned(users[n].tg)) || !verify(String(p), user.pass)) {
         fails.set(name, { n: f.n + 1, t: Date.now() });
         return send(401, 'ভুল username/password, অথবা অনুমোদন হয়নি');
       }
@@ -256,7 +256,7 @@ http.createServer(async (req, res) => {
       return send(200, 'ok', undefined, { 'set-cookie': `sid=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400` + (req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '') });
     }
     const login = sessions.get((req.headers.cookie || '').match(/(?:^|; )sid=([a-f0-9]+)/)?.[1]);
-    const mine = users[login] ? group(login).filter((n) => !expired(n)) : [];
+    const mine = users[login] ? group(login).filter((n) => !expired(n) && !banned(users[n].tg)) : [];
     // each tab says which server it is showing; only servers of this login are accepted
     const want = req.headers['x-server'] || url.searchParams.get('s');
     const name = mine.includes(want) ? want : mine[0];
@@ -1398,11 +1398,26 @@ async function giveAll(chat, amount) {
   keep();
   return sendAll(chat, 'sendMessage', { text: `🎁 You received +${n} pts!` });
 }
+// ---------- ban ----------
+const banned = (id) => !!members[id]?.banned;
+function ban(chat, who, on) {
+  const cmd = on ? '/ban' : '/unban';
+  if (!who) return say(chat, `ব্যবহার: ${cmd} @username অথবা ${cmd} 123456789`);
+  const to = findMember(who) || (/^\d{5,}$/.test(who) ? who : '');
+  if (!to) return say(chat, 'এই username পাওয়া যায়নি। Telegram ID দিয়ে চেষ্টা করুন।');
+  if (to === OWNER) return say(chat, 'Owner কে ban করা যায় না');
+  member(to).banned = on; delete steps[to]; keep();
+  if (on) for (const n of panelsOf(to)) userStop(n);
+  return say(chat, on ? `🚫 ${handle(to)} কে ban করা হয়েছে। তার প্যানেল বন্ধ করা হয়েছে।` : `✅ ${handle(to)} এর ban তুলে নেওয়া হয়েছে। প্যানেল Start করতে হবে।`);
+}
+const BANNED_TEXT = '🚫 আপনাকে এই বট থেকে ban করা হয়েছে।';
+
 async function onMessage(m) {
   if (m.chat.type !== 'private') return;
   live.delete(m.chat.id);
   seen(m.from);
   if (m.successful_payment) return starsPaid(m);
+  if (banned(String(m.from.id))) return tg('sendMessage', { chat_id: m.chat.id, text: BANNED_TEXT });
   if (/^\/paysupport(@\w+)?$/i.test(m.text || '')) return tg('sendMessage', { chat_id: m.chat.id, text: 'Payment সমস্যা হলে Support থেকে Owner-কে জানান।' });
   if (/^\/sms(@\w+)?(\s|$)/i.test(m.text ?? m.caption ?? '')) {
     if (String(m.from.id) === OWNER) return broadcast(m);
@@ -1442,6 +1457,7 @@ async function onMessage(m) {
     return startCreate(chat, id, name, b);
   }
   if (id === OWNER) {
+    if (cmd === '/ban' || cmd === '/unban') return ban(chat, a, cmd === '/ban');
     if (cmd === '/give') return givePoints(chat, a, b);
     if (cmd === '/pts') return giveAll(chat, a);
     if (cmd === '/uncombine') return uncombine(chat, text.split(/\s+/).slice(1).map(Number));
@@ -1497,6 +1513,7 @@ function press(q) {
 }
 async function onCallback(q) {
   seen(q.from);
+  if (banned(String(q.from.id))) return tg('answerCallbackQuery', { callback_query_id: q.id, text: BANNED_TEXT, show_alert: true });
   if (String(q.data).startsWith('cred:')) return credentials(q, String(q.data).slice(5));
   await tg('answerCallbackQuery', { callback_query_id: q.id }).catch(() => {});
   const id = String(q.from.id), chat = q.message?.chat.id ?? q.from.id;
@@ -1584,7 +1601,7 @@ function remove(name) {
       for (const up of r.result) {
         offset = up.update_id + 1;
         if (up.message) await onMessage(up.message).catch((e) => console.error(e.message));
-        if (up.pre_checkout_query) await tg('answerPreCheckoutQuery', { pre_checkout_query_id: up.pre_checkout_query.id, ok: true }).catch((e) => console.error(e.message));
+        if (up.pre_checkout_query) await tg('answerPreCheckoutQuery', { pre_checkout_query_id: up.pre_checkout_query.id, ...(banned(String(up.pre_checkout_query.from.id)) ? { ok: false, error_message: BANNED_TEXT } : { ok: true }) }).catch((e) => console.error(e.message));
         if (up.callback_query) press(up.callback_query);
       }
     } catch (e) { console.error('Telegram:', e.message); await new Promise((s) => setTimeout(s, 5000)); }
