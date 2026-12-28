@@ -1584,7 +1584,7 @@ function remove(name) {
       if (!botName) {
         const me = (await tg('getMe', {})).result;
         botName = me?.username || '';
-        brand = me?.first_name || brand;
+        brand = (me?.first_name || brand).replace(/\s*(BOT|[𝐁𝐛][𝐎𝐨][𝐓𝐭])/giu, '');
       }
       if (!menuButtonDone) {
         menuButtonDone = true;
